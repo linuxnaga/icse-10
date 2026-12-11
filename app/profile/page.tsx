@@ -76,7 +76,7 @@ function Profile() {
               </div>
             </div>
           </div>
-          <div className="grid w-full grid-cols-4 gap-2 sm:w-auto">
+          <div className="grid w-full grid-cols-4 gap-2 lg:w-auto">
             {[
               { icon: Zap, label: "XP", v: s.xp, c: "#22D3EE" },
               { icon: Coins, label: "Coins", v: s.coins, c: "#FDE047" },
@@ -124,19 +124,29 @@ function Profile() {
 }
 
 /* ───────────────────────── Badge Vault ───────────────────────── */
+function BadgeGrid({ items, earned, sel, onSelect }: { items: BadgeDef[]; earned: Record<string, number>; sel: BadgeDef | null; onSelect: (b: BadgeDef) => void }) {
+  return (
+    <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
+      {items.map((b) => (
+        <button key={b.id} onClick={() => onSelect(b)} className={`glass flex flex-col items-center p-3 text-center transition hover:border-white/25 ${sel?.id === b.id ? "border-white/30" : ""}`}>
+          <BadgeMedal badge={b} earned={!!earned[b.id]} size={56} />
+          <div className={`mt-1.5 text-xs font-semibold ${earned[b.id] ? "text-white" : "text-slate-500"}`}>{b.name}</div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function BadgeVault() {
   const earned = useGame((s) => s.badges);
   const [sel, setSel] = useState<BadgeDef | null>(null);
-  const chapterIds = new Set(SUBJECTS.flatMap((s) => s.chapters.map((c) => c.badge.id)));
-  const groups: { title: string; items: BadgeDef[] }[] = [
-    { title: "Boss badges (rare)", items: ALL_BADGES.filter((b) => chapterIds.has(b.id)) },
-    { title: "Subject mastery", items: ALL_BADGES.filter((b) => b.color && !chapterIds.has(b.id)) },
-    { title: "Milestones", items: ALL_BADGES.filter((b) => !b.color) },
-  ];
+  const milestones = ALL_BADGES.filter((b) => b.kind === "milestone");
+  const mastery = ALL_BADGES.filter((b) => b.kind === "mastery");
+  const count = (items: BadgeDef[]) => items.filter((b) => earned[b.id]).length;
   return (
     <div className="space-y-6">
       {sel && (
-        <div className="glass flex items-center gap-4 p-4">
+        <div className="glass sticky top-16 z-10 flex items-center gap-4 p-4">
           <BadgeMedal badge={sel} earned={!!earned[sel.id]} size={64} />
           <div>
             <div className="font-semibold text-white">{sel.name}</div>
@@ -144,27 +154,42 @@ function BadgeVault() {
             <div className="mt-1 text-xs" style={{ color: RARITY_STYLE[sel.rarity].from }}>
               {RARITY_STYLE[sel.rarity].label}
               {earned[sel.id] && <span className="text-slate-400"> · earned {new Date(earned[sel.id]).toLocaleDateString("en-IN")}</span>}
-              {sel.comingSoon && <span className="text-slate-400"> · world coming soon</span>}
             </div>
           </div>
         </div>
       )}
-      {groups.map((g) => (
-        <section key={g.title}>
-          <SectionTitle>
-            {g.title} <span className="text-sm font-normal text-slate-500">{g.items.filter((b) => earned[b.id]).length}/{g.items.length}</span>
-          </SectionTitle>
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
-            {g.items.map((b) => (
-              <button key={b.id} onClick={() => setSel(b)} className={`glass flex flex-col items-center p-3 text-center transition hover:border-white/25 ${sel?.id === b.id ? "border-white/30" : ""}`}>
-                <BadgeMedal badge={b} earned={!!earned[b.id]} size={60} />
-                <div className={`mt-1.5 text-xs font-semibold ${earned[b.id] ? "text-white" : "text-slate-500"}`}>{b.name}</div>
-                {b.comingSoon && <div className="text-[10px] text-slate-600">Coming soon</div>}
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
+      <section>
+        <SectionTitle>
+          Milestones <span className="text-sm font-normal text-slate-500">{count(milestones)}/{milestones.length}</span>
+        </SectionTitle>
+        <BadgeGrid items={milestones} earned={earned} sel={sel} onSelect={setSel} />
+      </section>
+      <section>
+        <SectionTitle>
+          Subject mastery (legendary) <span className="text-sm font-normal text-slate-500">{count(mastery)}/{mastery.length}</span>
+        </SectionTitle>
+        <BadgeGrid items={mastery} earned={earned} sel={sel} onSelect={setSel} />
+      </section>
+      <section className="space-y-2">
+        <SectionTitle>Boss badges (rare) — by subject</SectionTitle>
+        {SUBJECTS.map((sub) => {
+          const items = ALL_BADGES.filter((b) => b.kind === "chapter" && b.subjectId === sub.id);
+          const got = count(items);
+          return (
+            <details key={sub.id} className="glass group p-3" open={got > 0}>
+              <summary className="flex cursor-pointer list-none items-center gap-3">
+                <Icon name={sub.icon} size={18} color={sub.color} />
+                <span className="flex-1 text-sm font-semibold text-white">{sub.name}</span>
+                <span className="text-xs tabular-nums text-slate-400">{got}/{items.length}</span>
+                <ProgressBar value={got / items.length} color={sub.color} className="max-w-[80px]" height={6} />
+              </summary>
+              <div className="mt-3">
+                <BadgeGrid items={items} earned={earned} sel={sel} onSelect={setSel} />
+              </div>
+            </details>
+          );
+        })}
+      </section>
     </div>
   );
 }
@@ -198,43 +223,51 @@ function Stats() {
         </div>
       </section>
 
-      <section className="glass overflow-x-auto p-5">
+      <section className="space-y-2">
         <SectionTitle>Chapter scoreboard</SectionTitle>
-        <table className="w-full min-w-[480px] text-sm">
-          <thead>
-            <tr className="text-left text-xs text-slate-500">
-              <th className="pb-2 font-medium">Chapter</th>
-              <th className="pb-2 text-center font-medium">Nodes</th>
-              <th className="pb-2 text-center font-medium">Best quiz</th>
-              <th className="pb-2 text-center font-medium">Best boss</th>
-            </tr>
-          </thead>
-          <tbody>
-            {playable.flatMap((sub) =>
-              sub.chapters.map((ch) => {
-                const p = progress[chapterKey(sub.id, ch.id)];
-                const nodes = [p?.concept, p?.flashcards, p?.quiz, p?.boss];
-                return (
-                  <tr key={sub.id + ch.id} className="border-t border-white/5">
-                    <td className="py-2">
-                      <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: sub.color }} />
-                      {ch.title}
-                    </td>
-                    <td className="py-2">
-                      <div className="flex justify-center gap-1">
-                        {nodes.map((n, i) => (
-                          <span key={i} className="h-2.5 w-2.5 rounded-sm" style={{ background: n ? sub.color : "rgba(255,255,255,0.1)" }} />
-                        ))}
-                      </div>
-                    </td>
-                    <td className="py-2 text-center tabular-nums text-slate-300">{p?.bestQuiz != null ? `${p.bestQuiz}/${ch.quiz.length}` : "—"}</td>
-                    <td className={`py-2 text-center tabular-nums ${p?.boss ? "text-emerald-300" : "text-slate-300"}`}>{p?.bestBoss != null ? `${p.bestBoss}/10` : "—"}</td>
+        {playable.map((sub) => {
+          const bossesWon = sub.chapters.filter((ch) => progress[chapterKey(sub.id, ch.id)]?.boss).length;
+          const touched = sub.chapters.some((ch) => progress[chapterKey(sub.id, ch.id)]);
+          return (
+            <details key={sub.id} className="glass overflow-x-auto p-3" open={touched}>
+              <summary className="flex cursor-pointer list-none items-center gap-3">
+                <Icon name={sub.icon} size={18} color={sub.color} />
+                <span className="flex-1 text-sm font-semibold text-white">{sub.name}</span>
+                <span className="text-xs tabular-nums text-slate-400">{bossesWon}/{sub.chapters.length} bosses</span>
+              </summary>
+              <table className="mt-3 w-full min-w-[440px] text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-slate-500">
+                    <th className="pb-2 font-medium">Chapter</th>
+                    <th className="pb-2 text-center font-medium">Nodes</th>
+                    <th className="pb-2 text-center font-medium">Best quiz</th>
+                    <th className="pb-2 text-center font-medium">Best boss</th>
                   </tr>
-                );
-              }),
-            )}
-          </tbody>
-        </table>
+                </thead>
+                <tbody>
+                  {sub.chapters.map((ch) => {
+                    const p = progress[chapterKey(sub.id, ch.id)];
+                    const nodes = [p?.concept, p?.flashcards, p?.quiz, p?.boss];
+                    return (
+                      <tr key={ch.id} className="border-t border-white/5">
+                        <td className="py-2 pr-2">{ch.title}</td>
+                        <td className="py-2">
+                          <div className="flex justify-center gap-1">
+                            {nodes.map((n, i) => (
+                              <span key={i} className="h-2.5 w-2.5 rounded-sm" style={{ background: n ? sub.color : "rgba(255,255,255,0.1)" }} />
+                            ))}
+                          </div>
+                        </td>
+                        <td className="py-2 text-center tabular-nums text-slate-300">{p?.bestQuiz != null ? `${p.bestQuiz}/${ch.quiz.length}` : "—"}</td>
+                        <td className={`py-2 text-center tabular-nums ${p?.boss ? "text-emerald-300" : "text-slate-300"}`}>{p?.bestBoss != null ? `${p.bestBoss}/10` : "—"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </details>
+          );
+        })}
       </section>
 
       <section className="glass flex flex-wrap items-center justify-between gap-3 p-4">

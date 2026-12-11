@@ -1,68 +1,64 @@
-import type { Group, Subject } from "../types";
+import type { Chapter, Group, Subject } from "../types";
+import { extend, rehome } from "./dsl";
+import { EXTRA_QUIZ } from "./extras";
 import { physics } from "./physics";
+import { machines, refractionPlane, lenses, spectrum, sound, household, electromagnetism, calorimetry, radioactivity } from "./physics2";
 import { computer } from "./computer";
+import { javaBasics, conditionals, loops, classBasis, methods, libraryClasses, encapsulation } from "./computer2";
 import { history } from "./history";
+import {
+  president, pmCouncil, supremeCourt, highCourts, nationalism, firstPhase, secondPhase, gandhiEra, forwardBloc,
+  independence, dictatorships, ww2, unitedNations, unAgencies, nam,
+} from "./history2";
+import { englishChapters } from "./english";
+import { literatureChapters } from "./literature";
+import { geographyChapters } from "./geography";
+import { mathsChapters1 } from "./maths1";
+import { mathsChapters2 } from "./maths2";
+import { chemistryChapters } from "./chemistry";
+import { biologyChapters } from "./biology";
+import { commercialChapters } from "./commercial";
+import { economicsChapters } from "./economics";
 
-/** Subjects whose worlds are mapped but whose chapter content is not authored yet. */
-const stub = (s: Omit<Subject, "chapters">): Subject => ({ ...s, chapters: [] });
+/** Original hand-written chapters, topped up to 10 quiz questions each. */
+const x = (c: Chapter) => extend(c, EXTRA_QUIZ[c.id] ?? []);
+const [force, wep, currentElec] = physics.chapters.map(x);
+const [constructors, arrays, strings] = computer.chapters.map(x);
+const [parliament, revolt1857, ww1] = history.chapters.map(x);
+
+type Meta = Omit<Subject, "chapters" | "upcoming">;
+const subject = (meta: Meta, chapters: Chapter[]): Subject => ({ ...meta, chapters, upcoming: [] });
 
 export const SUBJECTS: Subject[] = [
   // ── Group I ──
-  stub({
-    id: "english-language", name: "English Language", short: "ENG", group: "I", color: "#FB7185", icon: "PenLine",
-    tagline: "Grammar, précis & composition",
-    upcoming: ["Composition (Narrative, Descriptive, Argumentative)", "Letter Writing", "Notice & E-mail Writing", "Comprehension & Précis", "Grammar: Tenses & Voice", "Grammar: Transformation of Sentences", "Prepositions & Phrasal Verbs"],
-  }),
-  stub({
-    id: "english-literature", name: "Literature in English", short: "LIT", group: "I", color: "#E879F9", icon: "BookOpen",
-    tagline: "Julius Caesar & Treasure Chest",
-    upcoming: ["Julius Caesar — Act III", "Julius Caesar — Act IV", "Julius Caesar — Act V", "Treasure Chest: The Heart of the Tree", "Treasure Chest: The Cold Within", "Treasure Chest: The Bangle Sellers", "Treasure Chest: With the Photographer", "Treasure Chest: The Elevator", "Treasure Chest: The Girl Who Can"],
-  }),
-  history,
-  stub({
-    id: "geography", name: "Geography", short: "GEO", group: "I", color: "#2DD4BF", icon: "Map",
-    tagline: "Toposheets, climate & resources",
-    upcoming: ["Interpretation of Topographical Maps", "Map of India", "Climate", "Soil Resources", "Natural Vegetation", "Water Resources", "Mineral & Energy Resources", "Agriculture", "Manufacturing Industries", "Transport", "Waste Management"],
-  }),
+  subject({ id: "english-language", name: "English Language", short: "ENG", group: "I", color: "#FB7185", icon: "PenLine", tagline: "Grammar, composition & comprehension" }, englishChapters),
+  subject({ id: "english-literature", name: "Literature in English", short: "LIT", group: "I", color: "#E879F9", icon: "BookOpen", tagline: "Julius Caesar & Treasure Chest" }, literatureChapters),
+  subject(
+    { id: history.id, name: history.name, short: history.short, group: history.group, color: history.color, icon: history.icon, tagline: "Civics, freedom struggle & the contemporary world" },
+    [parliament, president, pmCouncil, supremeCourt, highCourts, revolt1857, nationalism, firstPhase, secondPhase, gandhiEra, forwardBloc, independence, ww1, dictatorships, ww2, unitedNations, unAgencies, nam],
+  ),
+  subject({ id: "geography", name: "Geography", short: "GEO", group: "I", color: "#2DD4BF", icon: "Map", tagline: "Toposheets, climate & resources of India" }, geographyChapters),
+
   // ── Group II ──
-  stub({
-    id: "mathematics", name: "Mathematics", short: "MATH", group: "II", color: "#A78BFA", icon: "Sigma",
-    tagline: "Algebra, geometry & statistics",
-    upcoming: ["GST", "Banking (Recurring Deposits)", "Linear Inequations", "Quadratic Equations", "Ratio & Proportion", "Factorisation of Polynomials", "Matrices", "Arithmetic Progression", "Geometric Progression", "Coordinate Geometry", "Similarity", "Circles", "Mensuration", "Trigonometry", "Statistics", "Probability"],
-  }),
-  physics,
-  stub({
-    id: "chemistry", name: "Chemistry", short: "CHEM", group: "II", color: "#F472B6", icon: "FlaskConical",
-    tagline: "Bonds, moles & organic magic",
-    upcoming: ["Periodic Properties", "Chemical Bonding", "Acids, Bases & Salts", "Analytical Chemistry", "Mole Concept & Stoichiometry", "Electrolysis", "Metallurgy", "Study of Compounds (HCl, NH₃, HNO₃, H₂SO₄)", "Organic Chemistry"],
-  }),
-  stub({
-    id: "biology", name: "Biology", short: "BIO", group: "II", color: "#34D399", icon: "Leaf",
-    tagline: "Cells, genes & human systems",
-    upcoming: ["Cell Cycle & Cell Division", "Genetics", "Absorption by Roots", "Transpiration", "Photosynthesis", "Circulatory System", "Excretory System", "Nervous System & Sense Organs", "Endocrine System", "Reproductive System", "Human Evolution", "Pollution"],
-  }),
-  stub({
-    id: "commercial-studies", name: "Commercial Studies", short: "COM", group: "II", color: "#FACC15", icon: "Briefcase",
-    tagline: "Business, marketing & finance",
-    upcoming: ["Stakeholders in Commercial Organisations", "Marketing & Sales", "Advertising & Sales Promotion", "Consumer Protection", "Capital & Revenue Expenditure", "Final Accounts", "Budgeting", "Banking", "Insurance"],
-  }),
-  stub({
-    id: "economics", name: "Economics", short: "ECO", group: "II", color: "#60A5FA", icon: "TrendingUp",
-    tagline: "Production, money & markets",
-    upcoming: ["Factors of Production", "Theory of Demand", "Theory of Supply", "Market", "Banking in India", "Inflation", "Public Finance", "Consumer Awareness"],
-  }),
+  subject({ id: "mathematics", name: "Mathematics", short: "MATH", group: "II", color: "#A78BFA", icon: "Sigma", tagline: "Commercial maths, algebra, geometry & statistics" }, [...mathsChapters1, ...mathsChapters2]),
+  subject(
+    { id: physics.id, name: physics.name, short: physics.short, group: physics.group, color: physics.color, icon: physics.icon, tagline: physics.tagline },
+    [force, wep, machines, refractionPlane, lenses, spectrum, sound, currentElec, household, electromagnetism, calorimetry, radioactivity],
+  ),
+  subject({ id: "chemistry", name: "Chemistry", short: "CHEM", group: "II", color: "#F472B6", icon: "FlaskConical", tagline: "Bonds, moles, compounds & organic chemistry" }, chemistryChapters),
+  subject({ id: "biology", name: "Biology", short: "BIO", group: "II", color: "#34D399", icon: "Leaf", tagline: "Cells, plants & human systems" }, biologyChapters),
+  subject({ id: "commercial-studies", name: "Commercial Studies", short: "COM", group: "II", color: "#FACC15", icon: "Briefcase", tagline: "Marketing, finance, banking & HR" }, commercialChapters),
+  subject({ id: "economics", name: "Economics", short: "ECO", group: "II", color: "#60A5FA", icon: "TrendingUp", tagline: "Production, markets, money & public finance" }, economicsChapters),
+
   // ── Group III ──
-  computer,
-  stub({
-    id: "economic-applications", name: "Economic Applications", short: "EA", group: "III", color: "#FDBA74", icon: "PieChart",
-    tagline: "Applied economics projects",
-    upcoming: ["Demand & Supply in Practice", "Market Structures", "Money & Banking", "Public Finance", "Inflation & Consumer Awareness"],
-  }),
-  stub({
-    id: "commercial-applications", name: "Commercial Applications", short: "CMA", group: "III", color: "#C4B5FD", icon: "Store",
-    tagline: "Commerce in action",
-    upcoming: ["Marketing & Advertising", "Communication in Business", "Finance & Accounts", "Banking & Insurance", "Human Resource Management"],
-  }),
+  subject(
+    { id: computer.id, name: computer.name, short: computer.short, group: computer.group, color: computer.color, icon: computer.icon, tagline: computer.tagline },
+    [javaBasics, conditionals, loops, classBasis, methods, constructors, libraryClasses, encapsulation, arrays, strings],
+  ),
+  // Economic Applications and Commercial Applications follow the same ICSE theory syllabus as
+  // Economics and Commercial Studies, so they reuse those chapters with their own progress & badges.
+  subject({ id: "economic-applications", name: "Economic Applications", short: "EA", group: "III", color: "#FDBA74", icon: "PieChart", tagline: "Applied economics — demand, markets, money" }, economicsChapters.map((c) => rehome(c, "ea"))),
+  subject({ id: "commercial-applications", name: "Commercial Applications", short: "CMA", group: "III", color: "#C4B5FD", icon: "Store", tagline: "Commerce in action — marketing to HR" }, commercialChapters.map((c) => rehome(c, "cma"))),
 ];
 
 export const GROUP_LABEL: Record<Group, string> = {
@@ -83,3 +79,10 @@ export function getChapter(subjectId: string, chapterId: string) {
 }
 
 export const chapterKey = (subjectId: string, chapterId: string) => `${subjectId}/${chapterId}`;
+
+/** All questions of a subject, tagged with their chapter — used by the Practice Arena. */
+export function subjectQuestionBank(subjectId: string) {
+  const s = getSubject(subjectId);
+  if (!s) return [];
+  return s.chapters.flatMap((c, index) => [...c.quiz, ...c.boss].map((qn) => ({ ...qn, chapterId: c.id, chapterTitle: c.title, chapterIndex: index })));
+}

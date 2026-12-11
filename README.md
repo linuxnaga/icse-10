@@ -12,13 +12,29 @@ npm run build && npm start
 
 ## What's playable
 
-| World | Chapters with full content (notes · 8 flashcards · 6 quiz Qs · 12-Q boss pool) |
-|---|---|
-| Physics | Force · Work, Energy & Power · Current Electricity |
-| Computer Applications | Constructors · Arrays · String Handling |
-| History & Civics | The Union Parliament · First War of Independence 1857 · The First World War |
+All 13 ICSE Class 10 subjects are playable: **174 chapters and 2,784 questions**. Every chapter has:
 
-The other 10 subjects (English, Literature, Geography, Maths, Chemistry, Biology, Commercial Studies, Economics, Economic Applications and Commercial Applications) are mapped worlds. Each lists its ICSE syllabus chapters as "coming soon".
+- concept notes with formula boxes and exam tips
+- 8 flashcards
+- a 10-question Board Quiz
+- a Boss Battle that draws 10 questions from a pool of 16
+
+| Group | Subject | Chapters |
+|---|---|---|
+| I | English Language | 9 — tenses, voice, narration, transformation, prepositions, letters, notice & e-mail, composition, comprehension |
+| I | Literature in English | 13 — Julius Caesar Acts III–V and all 10 Treasure Chest poems & stories |
+| I | History & Civics | 18 — Parliament, President/VP, PM & CoM, Supreme Court, High Courts; 1857 to Independence; WWI, dictatorships, WWII, UN, UN agencies, NAM |
+| I | Geography | 14 — toposheets, map of India, climate, soil, vegetation, water, minerals, energy, agriculture ×2, industries, transport, waste management ×2 |
+| II | Mathematics | 22 — GST, banking, inequations, quadratics ×2, ratio, factorisation, matrices, AP, GP, reflection, section formula, equation of a line, similarity, loci, circles, tangents, mensuration, trig identities, heights & distances, statistics, probability |
+| II | Physics | 12 — force, work-energy-power, machines, refraction (plane & lens), spectrum, sound, current electricity, household circuits, electromagnetism, calorimetry, radioactivity |
+| II | Chemistry | 13 — periodic table, bonding, acids/bases/salts, analytical chemistry, mole concept, electrolysis, metallurgy, HCl, NH₃, HNO₃, H₂SO₄, organic ×2 |
+| II | Biology | 15 — cell division, genetics, absorption, transpiration, photosynthesis, plant hormones, circulatory, excretory, nervous, sense organs, endocrine, reproductive, evolution, population, pollution |
+| II | Commercial Studies | 12 |
+| II | Economics | 12 |
+| III | Computer Applications | 10 — data types & operators, conditionals, loops, class basis, methods, constructors, library classes, encapsulation, arrays, strings |
+| III | Economic Applications / Commercial Applications | 12 each. They follow the same theory syllabus as Economics / Commercial Studies, so they reuse those chapters but keep their own progress and badges. |
+
+**Practice Arena** (`/practice/<subject>`): unlimited rounds drawn from a subject's whole question bank. You can filter by chapter and difficulty and pick 10, 20 or 30 questions. It is never locked. Answer options are shuffled every time, except Assertion–Reason questions, which keep the standard option order.
 
 ## Game rules (`lib/game.ts`)
 
@@ -38,7 +54,7 @@ The other 10 subjects (English, Literature, Geography, Maths, Chemistry, Biology
 app/                     routes: / (dashboard), /subject/[id], /play/[subject]/[chapter]/[node], /profile?tab=
 components/AppShell.tsx  HUD, mobile bottom nav, toasts, level-up modal, theme vars
 components/play/         ConceptByte, FlashcardBlitz, QuizArena (quiz + boss), ResultScreen
-lib/data/                curriculum: physics.ts, computer.ts, history.ts, subjects.ts
+lib/data/                curriculum (one file per subject); dsl.ts = compact authoring helpers; subjects.ts = registry
 lib/store.ts             Zustand store — all XP/coin/badge/streak transactions
 lib/storage.ts           persistence adapter (localStorage today)
 lib/badges.ts, shop.ts, leaderboard.ts, game.ts
@@ -50,4 +66,13 @@ The store reads and writes only through `lib/storage.ts`. To use a backend, swap
 
 ## Adding content
 
-Add a `Chapter` object (see `lib/types.ts`) to a subject's `chapters` array. Badges, progress and unlocking pick it up automatically. To turn on a "coming soon" world, give its stub in `lib/data/subjects.ts` some chapters.
+Write chapters with the helpers in `lib/data/dsl.ts`: `ch()` builds a chapter, `q()` a question and `ar()` an Assertion–Reason question. Then add the chapter to its subject in `lib/data/subjects.ts`. Badges, progress, unlocking and the Practice Arena all pick it up automatically.
+
+To validate the data, compile `lib/data/subjects.ts` and check the following:
+
+- question IDs are unique
+- every question has 4 distinct options
+- every answer index is in range
+- every chapter has at least 10 quiz and 6 boss questions
+
+The answer key was written by hand. Have a subject teacher review it before students rely on it.

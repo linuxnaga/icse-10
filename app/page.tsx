@@ -88,7 +88,7 @@ export default function Dashboard() {
         {[
           { label: "Total XP", value: s.xp.toLocaleString("en-IN"), icon: Zap, color: "#22D3EE" },
           { label: "Level", value: level, icon: Trophy, color: "#A78BFA" },
-          { label: "Badges", value: `${Object.keys(s.badges).length}/${ALL_BADGES.filter((b) => !b.comingSoon).length}`, icon: Award, color: "#F472B6" },
+          { label: "Badges", value: `${Object.keys(s.badges).length}/${ALL_BADGES.length}`, icon: Award, color: "#F472B6" },
           { label: "Accuracy", value: accuracy == null ? "—" : `${accuracy}%`, icon: Target, color: "#34D399" },
         ].map(({ label, value, icon: I, color }) => (
           <div key={label} className="glass flex items-center gap-3 p-4">
@@ -139,7 +139,7 @@ export default function Dashboard() {
                               <>
                                 <span style={{ color: sub.color }}>{Math.round(pct * 100)}% complete</span>
                                 <span>{xp} XP</span>
-                                <span>{sub.chapters.length} live chapters</span>
+                                <span>{sub.chapters.length} chapters</span>
                               </>
                             ) : (
                               <span>{sub.upcoming.length} chapters mapped</span>

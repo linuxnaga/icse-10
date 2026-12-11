@@ -11,9 +11,17 @@ import {
 import { ResultScreen } from "./ResultScreen";
 import { playHref } from "@/lib/progress";
 
-type Mode = "quiz" | "boss";
+type Mode = "quiz" | "boss" | "practice";
+export type PoolQuestion = Question & { chapterTitle?: string };
+
+/** Shuffle answer options so the correct letter is random. Assertion–Reason keeps its standard order. */
+function shuffleOptions(q: PoolQuestion): PoolQuestion {
+  if (q.type === "Assertion-Reason") return q;
+  const perm = shuffle([0, 1, 2, 3]);
+  return { ...q, o: perm.map((i) => q.o[i]) as Question["o"], a: perm.indexOf(q.a) as Question["a"] };
+}
 interface Answer {
-  q: Question;
+  q: PoolQuestion;
   picked: number | null; // null = timed out
   correct: boolean;
   xp: number;
@@ -21,16 +29,33 @@ interface Answer {
 
 const DIFF_COLOR = { easy: "#34D399", medium: "#FBBF24", hard: "#F87171" } as const;
 
-export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapter: Chapter; mode: Mode }) {
+export function QuizArena({
+  subject,
+  chapter,
+  mode,
+  pool,
+  count = 10,
+  onExit,
+}: {
+  subject: Subject;
+  chapter: Chapter;
+  mode: Mode;
+  /** practice mode: question pool to draw from */
+  pool?: PoolQuestion[];
+  count?: number;
+  /** practice mode: return to the setup screen */
+  onExit?: () => void;
+}) {
   const [round, setRound] = useState(0);
   const [intro, setIntro] = useState(mode === "boss");
-  const questions = useMemo(() => {
-    if (mode === "quiz") return shuffle(chapter.quiz);
+  const questions = useMemo<PoolQuestion[]>(() => {
+    if (mode === "practice") return shuffle(pool ?? []).slice(0, count).map(shuffleOptions);
+    if (mode === "quiz") return shuffle(chapter.quiz).map(shuffleOptions);
     // boss: mixed difficulty — 10 drawn from quiz + boss pools, ordered easy → hard for a rising fight
-    const pool = shuffle([...chapter.quiz, ...chapter.boss]).slice(0, BOSS_QUESTIONS);
+    const bossPool = shuffle([...chapter.quiz, ...chapter.boss]).slice(0, BOSS_QUESTIONS);
     const rank = { easy: 0, medium: 1, hard: 2 };
-    return pool.sort((a, b) => rank[a.d] - rank[b.d]);
-  }, [chapter, mode, round]); // eslint-disable-line react-hooks/exhaustive-deps
+    return bossPool.sort((a, b) => rank[a.d] - rank[b.d]).map(shuffleOptions);
+  }, [chapter, mode, round, pool, count]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -47,6 +72,7 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
   const fifty = useGame((s) => s.inventory["fifty-fifty"] ?? 0);
   const consumeFifty = useGame((s) => s.consumeFiftyFifty);
   const complete = useGame((s) => s.completeActivity);
+  const completePractice = useGame((s) => s.completePractice);
   const startTs = useRef(Date.now());
   const deadline = useRef(Date.now() + QUIZ_SECONDS_PER_Q * 1000);
   const armClock = (seconds: number) => {
@@ -56,6 +82,7 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
   const c = subject.color;
   const q = questions[idx];
   const isBoss = mode === "boss";
+  const isPractice = mode === "practice";
 
   const reset = () => {
     setRound((r) => r + 1);
@@ -80,6 +107,10 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
       const correct = all.filter((a) => a.correct).length;
       const answerXp = all.reduce((s, a) => s + a.xp, 0);
       const total = isBoss ? BOSS_QUESTIONS : questions.length;
+      if (isPractice) {
+        setResult(completePractice({ subjectId: subject.id, correct, total, xp: answerXp, coins: correct * REWARDS.practiceCoinsPerCorrect, maxCombo: mc }));
+        return;
+      }
       let xp = answerXp;
       let coins = correct * REWARDS.quizCoinsPerCorrect;
       const passed = isBoss ? correct >= BOSS_PASS && why !== "hearts" : correct * 2 >= total;
@@ -102,7 +133,7 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
         }),
       );
     },
-    [isBoss, questions.length, complete, subject.id, chapter.id, chapter.title, mode],
+    [isBoss, isPractice, questions.length, complete, completePractice, subject.id, chapter.id, chapter.title, mode],
   );
 
   const reveal = useCallback(
@@ -111,7 +142,7 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
       const ok = choice === q.a;
       const newCombo = ok ? combo + 1 : 0;
       const mult = comboMultiplier(newCombo);
-      const base = isBoss ? REWARDS.bossCorrect : REWARDS.quizCorrect;
+      const base = isBoss ? REWARDS.bossCorrect : isPractice ? REWARDS.practiceCorrect : REWARDS.quizCorrect;
       const xp = ok ? Math.round(base * mult) : 0;
       setPicked(choice);
       setRevealed(true);
@@ -214,11 +245,14 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
     const total = isBoss ? BOSS_QUESTIONS : questions.length;
     const won = isBoss ? correct >= BOSS_PASS && ended !== "hearts" : correct * 2 >= total;
     const answerXp = answers.reduce((s, a) => s + a.xp, 0);
-    const baseXp = correct * (isBoss ? REWARDS.bossCorrect : REWARDS.quizCorrect);
+    const perQ = isBoss ? REWARDS.bossCorrect : isPractice ? REWARDS.practiceCorrect : REWARDS.quizCorrect;
+    const baseXp = correct * perQ;
     const idxInSubject = subject.chapters.findIndex((x) => x.id === chapter.id);
     const nextChapter = subject.chapters[idxInSubject + 1];
     const elapsed = Math.round((Date.now() - startTs.current) / 1000);
-    const nextLink = isBoss
+    const nextLink = isPractice
+      ? undefined
+      : isBoss
       ? won
         ? nextChapter
           ? { href: playHref(subject.id, nextChapter.id, "concept"), label: `Next: ${nextChapter.title} →` }
@@ -230,9 +264,11 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
 
     return (
       <ResultScreen
-        title={isBoss ? (won ? "VICTORY!" : ended === "timeout" ? "Time's up!" : "Defeated") : won ? "Quiz cleared!" : "Keep practising"}
+        title={isPractice ? (won ? "Round complete!" : "Keep practising") : isBoss ? (won ? "VICTORY!" : ended === "timeout" ? "Time's up!" : "Defeated") : won ? "Quiz cleared!" : "Keep practising"}
         subtitle={
-          isBoss
+          isPractice
+            ? `${correct}/${total} correct across ${new Set(answers.map((a) => a.q.chapterTitle)).size} chapter(s). Practice never locks — go again!`
+            : isBoss
             ? won
               ? `You crushed the ${chapter.title} boss with ${correct}/10.`
               : `You scored ${correct}/10 — need ${BOSS_PASS} to win. Review the explanations and strike back!`
@@ -249,7 +285,7 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
           { label: "Time", value: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}` },
         ]}
         breakdown={[
-          { label: `${correct} correct × ${isBoss ? REWARDS.bossCorrect : REWARDS.quizCorrect} XP`, xp: baseXp },
+          { label: `${correct} correct × ${perQ} XP`, xp: baseXp },
           { label: "Combo multiplier bonus", xp: answerXp - baseXp },
           { label: "Boss defeated", xp: isBoss && won ? REWARDS.bossWin.xp : 0 },
           { label: "Time bonus", xp: isBoss && won ? Math.floor(time / 10) : 0 },
@@ -258,6 +294,8 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
         next={nextLink}
         backHref={`/subject/${subject.id}`}
         onRetry={reset}
+        retryLabel={isPractice ? "New round" : undefined}
+        secondary={isPractice && onExit ? { label: "Change settings", onClick: onExit } : undefined}
       >
         <Review answers={answers} />
       </ResultScreen>
@@ -333,6 +371,7 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
             <div className="mb-2 flex gap-2">
               <span className="chip" style={{ color: c, borderColor: `${c}55` }}>{q.type}</span>
               <span className="chip" style={{ color: DIFF_COLOR[q.d], borderColor: `${DIFF_COLOR[q.d]}55` }}>{q.d}</span>
+              {isPractice && q.chapterTitle && <span className="chip truncate">{q.chapterTitle}</span>}
             </div>
             <h2 className="whitespace-pre-line text-lg font-semibold leading-relaxed text-white">{q.q}</h2>
             {q.code && (
@@ -362,7 +401,7 @@ export function QuizArena({ subject, chapter, mode }: { subject: Subject; chapte
                     <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-bold ${isCorrect ? "bg-emerald-400 text-slate-950" : isWrongPick ? "bg-red-400 text-slate-950" : "bg-white/10 text-slate-300"}`}>
                       {isCorrect ? <Check size={14} /> : isWrongPick ? <X size={14} /> : String.fromCharCode(65 + i)}
                     </span>
-                    <span className="flex-1">{opt}</span>
+                    <span className="flex-1 whitespace-pre-line">{opt}</span>
                   </motion.button>
                 );
               })}

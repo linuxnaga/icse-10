@@ -47,6 +47,8 @@ export const REWARDS = {
   bossCorrect: 15,
   bossWin: { xp: 100, coins: 50 },
   quizCoinsPerCorrect: 2,
+  practiceCorrect: 6,
+  practiceCoinsPerCorrect: 1,
   replayFactor: 0.5,
   dailyGoal: 100,
 };

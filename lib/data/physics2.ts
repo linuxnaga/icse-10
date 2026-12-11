@@ -1,0 +1,375 @@
+import { ar, ch, q } from "./dsl";
+
+export const machines = ch("machines", "Machines", "MA, VR, efficiency, levers and pulley systems", ["Lever Legend", "Cog"],
+  [
+    ["Terms", [
+      "Mechanical Advantage MA = Load / Effort (no unit).",
+      "Velocity Ratio VR = distance moved by effort / distance moved by load.",
+      "Efficiency η = work output / work input = MA / VR. For an ideal machine η = 1 and MA = VR.",
+      "Practical machines have η < 1 due to friction and weight of moving parts.",
+    ], ["MA = L/E", "VR = dE/dL", "η = MA/VR"]],
+    ["Levers", [
+      "Principle: Load × load arm = Effort × effort arm.",
+      "Class I (fulcrum between load & effort): scissors, see-saw, crowbar, beam balance — MA can be >, = or < 1.",
+      "Class II (load between): nutcracker, wheelbarrow, bottle opener — MA > 1 always.",
+      "Class III (effort between): forceps, fishing rod, human forearm — MA < 1, but gives gain in speed/ease.",
+    ]],
+    ["Pulleys", [
+      "Single fixed pulley: MA = VR = 1 (ideal) — only changes the direction of effort.",
+      "Single movable pulley: VR = 2.",
+      "Block and tackle with n pulleys (n strands supporting the load): VR = n.",
+    ], undefined, "Remember: VR depends only on design; MA depends on friction and loads."],
+  ],
+  [["MA formula", "Load / Effort"], ["Efficiency", "MA / VR"], ["Ideal machine", "η = 1, MA = VR"], ["Class II lever example", "Nutcracker / wheelbarrow"], ["Class III lever example", "Forceps / human forearm"], ["VR of a single movable pulley", "2"], ["VR of block & tackle with n pulleys", "n"], ["Why η < 1 in practice", "Friction and weight of moving parts"]],
+  [
+    q("N", "e", "A lever lifts a load of 200 N with an effort of 50 N. MA =", ["4", "0.25", "150", "250"], 0, "200 / 50"),
+    q("N", "e", "Effort arm 60 cm, load arm 15 cm. Ideal MA =", ["4", "0.25", "45", "75"], 0, "60 / 15"),
+    q("N", "m", "A machine has VR = 5 and MA = 4. Its efficiency is:", ["80%", "125%", "20%", "90%"], 0, "4/5 × 100"),
+    q("M", "e", "A nutcracker is a lever of:", ["Class I", "Class II", "Class III", "No class"], 1, "Load between fulcrum and effort"),
+    q("M", "m", "The human forearm is a lever of:", ["Class I", "Class II", "Class III", "Class IV"], 2, "Effort (biceps) between elbow and load"),
+    q("M", "m", "A single fixed pulley is used mainly to:", ["multiply force", "change the direction of effort", "increase speed", "reduce load"], 1, "MA = 1"),
+    q("N", "m", "The VR of a block and tackle system with 4 pulleys is:", ["2", "4", "8", "1"], 1, "VR = n"),
+    q("N", "h", "A pulley system lifts 1000 N by 2 m when the effort of 300 N moves 8 m. Efficiency:", ["83.3%", "75%", "33%", "120%"], 0, "MA = 3.33; VR = 4"),
+    q("M", "h", "Class III levers always have MA:", ["> 1", "= 1", "< 1", "= 0"], 2, "Effort arm < load arm"),
+    q("C", "m", "Why is a pair of scissors for cutting cloth given long blades?", ["To increase MA", "For gain in speed / longer cut", "To reduce friction", "To change direction"], 1, "Long load arm → faster cutting"),
+  ],
+  [
+    q("N", "h", "A block and tackle of 5 pulleys has 80% efficiency. Effort needed to lift 2000 N:", ["500 N", "400 N", "250 N", "1600 N"], 0, "MA = 0.8 × 5 = 4 | E = 2000/4"),
+    q("N", "m", "Work input 500 J, work output 400 J. Efficiency:", ["80%", "125%", "20%", "100%"], 0, "400/500"),
+    ar("m", "The efficiency of a practical machine is always less than 1.", "Some work is wasted against friction and in moving parts of the machine.", 0, "Energy losses"),
+    q("M", "m", "A wheelbarrow is a lever of:", ["Class I", "Class II", "Class III", "not a lever"], 1, "Load between"),
+    q("N", "m", "A single movable pulley lifts 400 N with an effort of 250 N. Efficiency:", ["80%", "62.5%", "50%", "160%"], 0, "MA = 1.6; VR = 2"),
+    q("M", "e", "A see-saw is a lever of:", ["Class I", "Class II", "Class III", "Class IV"], 0, "Fulcrum in the middle"),
+  ]);
+
+export const refractionPlane = ch("refraction-plane", "Refraction of Light at Plane Surfaces", "Laws of refraction, refractive index, real & apparent depth, TIR and prisms", ["Light Bender", "Glasses"],
+  [
+    ["Laws & Refractive Index", [
+      "Incident ray, refracted ray and normal lie in the same plane. sin i / sin r = constant (Snell's law).",
+      "Refractive index n = c / v. Light bends TOWARDS the normal going into a denser medium, away going to a rarer one.",
+      "Frequency stays the same during refraction; speed and wavelength change.",
+      "n of glass ≈ 1.5, water ≈ 1.33; n is greater for violet than for red light.",
+    ], ["n = sin i / sin r = c / v", "n = real depth / apparent depth"]],
+    ["Glass Slab & Apparent Depth", [
+      "Emergent ray from a glass slab is parallel to the incident ray but laterally displaced.",
+      "Objects under water appear raised: apparent depth < real depth.",
+      "Shift = real depth − apparent depth = real depth (1 − 1/n).",
+    ]],
+    ["Critical Angle & TIR", [
+      "Critical angle C: angle of incidence in the denser medium for which the angle of refraction is 90°. sin C = 1/n.",
+      "Total Internal Reflection needs: light going denser → rarer, and i > C.",
+      "Examples: sparkling diamond (C ≈ 24°), optical fibres, mirage, total-reflecting prisms (deviate rays by 90° or 180°).",
+    ], ["sin C = 1/n"], "Critical angle of glass ≈ 42°, water ≈ 49°."],
+  ],
+  [["Refractive index", "n = c/v = sin i / sin r"], ["Speed of light in glass (n = 1.5)", "2 × 10⁸ m/s"], ["Into a denser medium, light bends", "Towards the normal"], ["Real/apparent depth", "n = real/apparent"], ["Critical angle relation", "sin C = 1/n"], ["Conditions for TIR", "Denser → rarer and i > C"], ["What stays constant in refraction?", "Frequency"], ["Critical angle of glass", "About 42°"]],
+  [
+    q("N", "e", "The speed of light in glass (n = 1.5) is:", ["2 × 10⁸ m/s", "3 × 10⁸ m/s", "4.5 × 10⁸ m/s", "1.5 × 10⁸ m/s"], 0, "3×10⁸ / 1.5"),
+    q("N", "m", "A tank of water (n = 4/3) is 12 cm deep. Its apparent depth is:", ["9 cm", "16 cm", "8 cm", "12 cm"], 0, "12 / (4/3)"),
+    q("N", "m", "The critical angle for a medium of n = 2 is:", ["30°", "45°", "60°", "90°"], 0, "sin C = 1/2"),
+    q("M", "e", "A ray incident along the normal:", ["bends towards the normal", "bends away", "passes undeviated", "is totally reflected"], 2, "i = 0 → r = 0"),
+    q("M", "m", "During refraction, which property of light does NOT change?", ["speed", "wavelength", "frequency", "direction"], 2, "Frequency depends on the source"),
+    q("M", "m", "When light goes from glass to air, it bends:", ["towards the normal", "away from the normal", "not at all", "back into glass always"], 1, "Denser to rarer"),
+    q("M", "m", "The sparkle of a diamond is due to:", ["dispersion only", "total internal reflection", "scattering", "interference"], 1, "Small critical angle"),
+    q("M", "h", "For total internal reflection, light must travel from:", ["rarer to denser with i > C", "denser to rarer with i > C", "denser to rarer with i < C", "any medium with i = 0"], 1, "Both conditions"),
+    q("N", "h", "A coin at the bottom of a 20 cm deep beaker of water (n = 4/3) appears raised by:", ["5 cm", "15 cm", "10 cm", "6.67 cm"], 0, "Apparent depth 15 → shift 5"),
+    q("C", "m", "A pencil partly dipped in water appears bent at the surface because of:", ["reflection", "refraction", "dispersion", "diffraction"], 1, "Light from the submerged part bends"),
+  ],
+  [
+    q("N", "h", "Light enters a medium at i = 60° and r = 30°. n =", ["√3", "1/√3", "2", "1.5"], 0, "sin 60/sin 30 = (√3/2)/(1/2)"),
+    q("M", "m", "A right-angled isosceles prism can deviate a ray by:", ["30° and 60°", "90° and 180°", "45° only", "0°"], 1, "Total-reflecting prism"),
+    ar("m", "A glass slab produces lateral displacement but no deviation.", "The emergent ray is parallel to the incident ray.", 0, "Opposite faces are parallel"),
+    q("M", "m", "Optical fibres work on the principle of:", ["refraction", "total internal reflection", "dispersion", "scattering"], 1, "Repeated TIR"),
+    q("M", "h", "The refractive index of glass is maximum for:", ["red", "yellow", "green", "violet"], 3, "Shorter wavelength"),
+    q("N", "m", "The refractive index of water is 1.33. The speed of light in water is about:", ["2.25 × 10⁸ m/s", "4 × 10⁸ m/s", "1.33 × 10⁸ m/s", "3 × 10⁸ m/s"], 0, "3/1.33"),
+  ]);
+
+export const lenses = ch("refraction-lens", "Refraction through a Lens", "Convex and concave lenses, image formation, lens formula, magnification and power", ["Lens Legend", "Eye"],
+  [
+    ["Lenses", [
+      "Convex (converging): thicker in the middle; concave (diverging): thinner in the middle.",
+      "Principal focus F: where rays parallel to the axis converge (or appear to diverge from).",
+      "Sign convention (New Cartesian): distances measured from the optical centre; along incident light +ve. Convex f positive; concave f negative.",
+    ], ["1/v − 1/u = 1/f", "m = v/u = h₂/h₁", "P = 1/f (f in metres), unit dioptre (D)"]],
+    ["Images by a Convex Lens", [
+      "Object at infinity → image at F, real, point-sized.",
+      "Beyond 2F → between F & 2F, real, inverted, diminished (camera).",
+      "At 2F → at 2F, real, inverted, same size.",
+      "Between F & 2F → beyond 2F, real, inverted, magnified (projector).",
+      "At F → at infinity. Between F and lens → virtual, erect, magnified, same side (magnifying glass).",
+    ]],
+    ["Concave Lens", [
+      "Always forms a virtual, erect, diminished image between the lens and F, on the same side as the object.",
+      "Used to correct myopia (short-sightedness).",
+    ], undefined, "A real image always has negative magnification (inverted) in New Cartesian convention."],
+  ],
+  [["Lens formula", "1/v − 1/u = 1/f"], ["Magnification", "m = v/u"], ["Power", "P = 1/f (m), dioptre"], ["Power of convex lens f = 25 cm", "+4 D"], ["Lens in a magnifying glass", "Convex, object within F"], ["Image by a concave lens", "Virtual, erect, diminished"], ["Object at 2F of convex lens", "Image at 2F, same size, inverted"], ["Lens to correct myopia", "Concave"]],
+  [
+    q("N", "e", "Power of a convex lens of focal length 25 cm:", ["+4 D", "−4 D", "+0.25 D", "+25 D"], 0, "1/0.25"),
+    q("N", "m", "An object is 15 cm in front of a convex lens with f = 10 cm. Image distance:", ["30 cm", "6 cm", "25 cm", "−30 cm"], 0, "1/v = 1/10 − 1/15 = 1/30"),
+    q("N", "m", "Magnification in the above case is:", ["−2", "2", "−0.5", "0.5"], 0, "v/u = 30/−15"),
+    q("M", "e", "A concave lens always forms an image that is:", ["real and inverted", "virtual, erect and diminished", "magnified", "at infinity"], 1, "Diverging"),
+    q("M", "m", "For a magnifying glass, the object is placed:", ["beyond 2F", "at 2F", "between F and the lens", "at infinity"], 2, "Virtual magnified image"),
+    q("M", "m", "A camera lens forms an image of a distant object that is:", ["real, inverted, diminished", "virtual, erect", "real, magnified", "same size"], 0, "Object beyond 2F"),
+    q("N", "m", "A lens of power −2.5 D has focal length:", ["−40 cm", "+40 cm", "−25 cm", "−2.5 cm"], 0, "f = 1/−2.5 m"),
+    q("M", "h", "For an image of the same size by a convex lens, the object is placed at:", ["F", "2F", "between F and 2F", "infinity"], 1, "u = 2f"),
+    q("N", "h", "Concave lens f = 20 cm, object at 20 cm. Image distance (magnitude) and nature:", ["10 cm, virtual", "20 cm, real", "40 cm, virtual", "infinity"], 0, "1/v = −1/20 − 1/20 → v = −10"),
+    q("C", "m", "A projector forms an enlarged image on a screen. The slide is placed:", ["within F", "between F and 2F", "at 2F", "beyond 2F"], 1, "Real, magnified image beyond 2F"),
+  ],
+  [
+    q("N", "h", "An object 4 cm tall is placed 30 cm from a convex lens of f = 20 cm. Image height:", ["8 cm", "2 cm", "4 cm", "6 cm"], 0, "v = 60 cm; m = −2 → 8 cm inverted"),
+    q("M", "m", "The lens used to correct long-sightedness (hypermetropia) is:", ["concave", "convex", "cylindrical", "plane glass"], 1, "Converging"),
+    ar("m", "The power of a concave lens is negative.", "Its focal length is negative by sign convention.", 0, "P = 1/f"),
+    q("M", "e", "A ray through the optical centre of a lens:", ["passes undeviated", "goes through F", "becomes parallel", "is reflected"], 0, "Thin lens"),
+    q("N", "m", "Two lenses of powers +3 D and −1 D are placed in contact. Net power:", ["+2 D", "+4 D", "−2 D", "−3 D"], 0, "Add powers"),
+    q("M", "h", "If an object is placed at F of a convex lens, the image is formed:", ["at F", "at 2F", "at infinity", "at the lens"], 2, "Parallel rays emerge"),
+  ]);
+
+export const spectrum = ch("spectrum", "Spectrum", "Dispersion, electromagnetic spectrum, UV & IR, and scattering of light", ["Rainbow Ranger", "Rainbow"],
+  [
+    ["Dispersion", [
+      "White light splits into VIBGYOR when refracted through a prism — dispersion.",
+      "Violet deviates most (highest n, slowest in glass); red deviates least (fastest in glass).",
+      "Visible range: about 400 nm (violet) to 800 nm (red), i.e., 4000 Å – 8000 Å.",
+    ]],
+    ["Electromagnetic Spectrum", [
+      "Increasing wavelength: γ-rays < X-rays < UV < visible < IR < microwaves < radio waves.",
+      "All travel at 3 × 10⁸ m/s in vacuum and need no medium.",
+      "UV: produced by the sun and arc lamps; kills germs; detected by photographic plate/fluorescence; absorbed by ozone and ordinary glass (quartz prism used).",
+      "IR: produced by hot bodies; heating effect; detected by thermopile; used in remote controls, night vision, therapy; rock-salt prism used.",
+    ]],
+    ["Scattering", [
+      "Intensity of scattered light ∝ 1/λ⁴ — shorter wavelengths scatter more.",
+      "Sky looks blue (blue scattered most); sun looks red at sunrise/sunset (long path removes blue).",
+      "Danger signals are red: red is scattered least, so it travels farthest. Clouds look white: large droplets scatter all colours equally.",
+    ], undefined, "Remember order with 'Gamma eXtra Ultra Visible Infra Micro Radio'."],
+  ],
+  [["Colour deviated most by a prism", "Violet"], ["Colour deviated least", "Red"], ["Visible wavelength range", "About 400–800 nm"], ["Shortest-wavelength EM wave", "Gamma rays"], ["Detector for IR", "Thermopile"], ["Why is the sky blue?", "Blue light is scattered most (∝ 1/λ⁴)"], ["Why are danger signals red?", "Red is scattered least; visible from far"], ["Prism for UV", "Quartz"]],
+  [
+    q("M", "e", "The colour that deviates most through a prism is:", ["red", "green", "violet", "yellow"], 2, "Highest n"),
+    q("M", "m", "Which radiation has the longest wavelength?", ["X-rays", "UV", "microwaves", "radio waves"], 3, "End of the spectrum"),
+    q("M", "m", "Infrared radiation is detected by a:", ["photographic plate", "thermopile", "Geiger counter", "fluorescent screen"], 1, "Heating effect"),
+    q("M", "m", "Ultraviolet radiation is used to:", ["see in the dark", "sterilise / kill germs", "cook food", "detect bones"], 1, "Germicidal"),
+    q("M", "e", "The sky appears blue due to:", ["reflection", "scattering of light", "dispersion", "refraction"], 1, "Rayleigh scattering"),
+    q("M", "m", "Danger signals are red because red light is:", ["scattered most", "scattered least", "absorbed most", "fastest in air"], 1, "Travels farthest"),
+    q("M", "m", "Speed of all electromagnetic waves in vacuum is:", ["3 × 10⁸ m/s", "340 m/s", "3 × 10⁶ m/s", "varies with colour"], 0, "c"),
+    q("M", "h", "Inside a glass prism, the colour travelling fastest is:", ["violet", "red", "blue", "green"], 1, "Lowest n"),
+    q("C", "h", "The sun appears reddish at sunrise because:", ["the sun is cooler then", "light travels a longer path and blue is scattered away", "of reflection from oceans", "of dispersion by clouds"], 1, "Long atmospheric path"),
+    q("M", "m", "X-rays are used to:", ["cook food", "detect bone fractures", "remote control TVs", "communicate by radio"], 1, "Penetrating"),
+  ],
+  [
+    q("M", "m", "A prism used to study IR radiation is made of:", ["glass", "quartz", "rock salt", "diamond"], 2, "Glass absorbs IR"),
+    ar("m", "Clouds appear white.", "Water droplets in clouds are large and scatter all colours almost equally.", 0, "Non-selective scattering"),
+    q("M", "h", "Arrange in increasing wavelength: IR, UV, visible.", ["UV, visible, IR", "IR, visible, UV", "visible, UV, IR", "UV, IR, visible"], 0, "UV shortest"),
+    q("M", "m", "Ozone in the upper atmosphere absorbs:", ["IR", "UV", "radio waves", "visible light"], 1, "Protects life"),
+    q("M", "e", "TV remote controls use:", ["UV", "IR", "X-rays", "gamma rays"], 1, "Infrared"),
+    q("M", "m", "Gamma rays are used in medicine for:", ["night vision", "treating cancer", "cooking", "heating"], 1, "Radiotherapy"),
+  ]);
+
+export const sound = ch("sound", "Sound", "Echoes, natural, damped & forced vibrations, resonance and characteristics of sound", ["Sonic Sage", "Volume2"],
+  [
+    ["Echo", [
+      "Echo: sound heard after reflection from a distant obstacle.",
+      "Persistence of hearing ≈ 0.1 s, so the minimum distance for a distinct echo in air (v ≈ 340 m/s) is 17 m.",
+      "Uses: SONAR, finding sea depth, bats' navigation, ultrasonography.",
+    ], ["d = v × t / 2"]],
+    ["Vibrations & Resonance", [
+      "Natural (free) vibrations: at the body's natural frequency without external force (e.g., struck tuning fork).",
+      "Damped vibrations: amplitude decreases due to friction/resistance.",
+      "Forced vibrations: at the frequency of an external periodic force.",
+      "Resonance: forced vibration when the driving frequency equals the natural frequency — large amplitude. Soldiers break step on bridges; radio tuning; tuning fork on a sound box.",
+    ]],
+    ["Characteristics of Sound", [
+      "Loudness depends on amplitude (∝ amplitude²); measured in decibels (dB).",
+      "Pitch depends on frequency — shrill sounds have high pitch.",
+      "Quality (timbre) depends on waveform, i.e., the overtones present.",
+      "Audible range: 20 Hz to 20 kHz. Above = ultrasonic; below = infrasonic.",
+    ], undefined, "Noise above ~120 dB is painful — noise pollution."],
+  ],
+  [["Minimum distance for an echo", "17 m"], ["Echo formula", "d = vt/2"], ["Pitch depends on", "Frequency"], ["Loudness depends on", "Amplitude"], ["Quality depends on", "Waveform / overtones"], ["Audible range", "20 Hz – 20 kHz"], ["Resonance occurs when", "Driving frequency = natural frequency"], ["Why soldiers break step on a bridge", "To avoid resonance"]],
+  [
+    q("N", "e", "Minimum distance for a distinct echo in air (v = 340 m/s):", ["17 m", "34 m", "10 m", "340 m"], 0, "340 × 0.1 / 2"),
+    q("N", "m", "A man claps 85 m from a wall (v = 340 m/s). Echo is heard after:", ["0.25 s", "0.5 s", "1 s", "2 s"], 1, "t = 2 × 85 / 340"),
+    q("N", "m", "A ship's sonar pulse returns after 4 s; speed of sound in water 1500 m/s. Depth:", ["3000 m", "6000 m", "1500 m", "375 m"], 0, "1500 × 4 / 2"),
+    q("M", "e", "Pitch of a sound depends on its:", ["amplitude", "frequency", "waveform", "speed"], 1, "Frequency"),
+    q("M", "e", "Loudness depends on:", ["frequency", "amplitude", "wavelength only", "quality"], 1, "Amplitude"),
+    q("M", "m", "Two instruments playing the same note sound different because of their:", ["pitch", "loudness", "quality / timbre", "speed"], 2, "Overtones"),
+    q("M", "m", "Soldiers break step while crossing a bridge to avoid:", ["echo", "resonance", "damping", "refraction"], 1, "Bridge may vibrate violently"),
+    q("M", "m", "Vibrations whose amplitude decreases with time are called:", ["forced", "damped", "resonant", "natural"], 1, "Energy loss"),
+    q("M", "h", "Tuning a radio to a station is an example of:", ["damping", "resonance", "echo", "reflection"], 1, "Circuit frequency matched"),
+    q("M", "m", "Sound of frequency 30 kHz is:", ["audible", "ultrasonic", "infrasonic", "electromagnetic"], 1, "> 20 kHz"),
+  ],
+  [
+    q("N", "h", "A person standing between two cliffs hears echoes after 2 s and 3 s (v = 340 m/s). Distance between cliffs:", ["850 m", "1700 m", "340 m", "510 m"], 0, "340 + 510"),
+    ar("m", "A tuning fork mounted on a hollow box sounds louder.", "The air column in the box resonates with the fork.", 0, "Forced vibration/resonance"),
+    q("M", "m", "The unit of sound level is:", ["hertz", "decibel", "watt", "newton"], 1, "dB"),
+    q("M", "h", "If the amplitude of a sound is doubled, its loudness becomes:", ["double", "four times", "half", "unchanged"], 1, "∝ amplitude²"),
+    q("M", "e", "Bats navigate using:", ["infrasound", "ultrasound", "light", "magnetism"], 1, "Echo-location"),
+    q("M", "m", "Natural frequency of a body depends on its:", ["shape, size and material", "colour", "temperature only", "location"], 0, "Physical properties"),
+  ]);
+
+export const household = ch("household-circuits", "Electrical Power & Household Circuits", "Power transmission, house wiring, fuses, MCB, earthing and colour codes", ["Circuit Guardian", "Plug"],
+  [
+    ["Power & Energy", [
+      "Electrical power P = VI; energy = P × t. Commercial unit: kWh ('unit').",
+      "Indian domestic supply: 220 V, 50 Hz AC.",
+      "Power is transmitted at high voltage (stepped up) to reduce current and I²R losses, then stepped down near homes.",
+    ], ["P = VI = I²R = V²/R", "Cost = kWh × rate"]],
+    ["House Wiring", [
+      "Three wires: live (brown/red), neutral (light blue/black), earth (green/green-yellow).",
+      "Fuse and switches are always connected in the LIVE wire.",
+      "Fuse: wire of low melting point (tin–lead alloy) that melts on excess current. MCB: switch that trips automatically.",
+      "Ring system is preferred to tree system: fewer cables, each appliance gets its own fuse.",
+    ]],
+    ["Safety & Earthing", [
+      "Earthing connects the metal body of an appliance to earth so leaked current flows to earth, not through the user.",
+      "Three-pin plug: earth pin is longer and thicker — connects first and fits only one way.",
+      "Choose fuse rating slightly above the normal current of the appliance.",
+    ], undefined, "A switch in the neutral wire leaves the appliance live even when 'off' — dangerous."],
+  ],
+  [["Domestic supply in India", "220 V, 50 Hz AC"], ["Fuse wire material", "Tin–lead alloy (low melting point)"], ["Fuse is connected in", "Live wire"], ["Colour of earth wire", "Green / green–yellow"], ["Colour of live wire (new code)", "Brown"], ["Why earth pin is longer", "To connect earth first"], ["Why transmit at high voltage?", "Less current → less I²R loss"], ["1 kWh", "3.6 × 10⁶ J"]],
+  [
+    q("N", "e", "A 2 kW heater runs 3 hours a day for 30 days. Energy consumed:", ["180 kWh", "90 kWh", "60 kWh", "6 kWh"], 0, "2 × 3 × 30"),
+    q("N", "m", "At ₹5 per unit, the bill for 180 kWh is:", ["₹900", "₹180", "₹36", "₹1,800"], 0, "180 × 5"),
+    q("N", "m", "Current drawn by a 1100 W iron on 220 V:", ["5 A", "2 A", "0.2 A", "10 A"], 0, "1100/220"),
+    q("M", "e", "A fuse is connected in the:", ["neutral wire", "live wire", "earth wire", "any wire"], 1, "Breaks live connection"),
+    q("M", "m", "Fuse wire is made of a material with:", ["high melting point", "low melting point", "high resistance and high melting point", "zero resistance"], 1, "Melts on overload"),
+    q("M", "m", "The earth pin of a three-pin plug is longer so that:", ["it looks good", "the appliance is earthed before it becomes live", "it carries more current", "it fits loosely"], 1, "Safety"),
+    q("M", "m", "Switches are always connected in the live wire because:", ["it saves wire", "the appliance is disconnected from the high potential when off", "neutral is dangerous", "earth requires it"], 1, "Safety"),
+    q("M", "h", "Electric power is transmitted at high voltage mainly to:", ["increase current", "reduce energy loss as heat in the wires", "increase frequency", "make it AC"], 1, "Lower I for same P"),
+    q("C", "h", "A 1000 W appliance runs on 220 V. The most suitable fuse is:", ["1 A", "5 A", "15 A", "30 A"], 1, "I ≈ 4.5 A → next rating 5 A"),
+    q("M", "m", "Earthing protects the user from:", ["high bills", "electric shock from leaked current", "fuse blowing", "voltage drop"], 1, "Leakage path"),
+  ],
+  [
+    q("N", "h", "Two bulbs of 60 W and 40 W run for 5 h daily. Monthly (30 days) consumption:", ["15 kWh", "150 kWh", "1.5 kWh", "30 kWh"], 0, "0.1 kW × 5 × 30"),
+    ar("m", "The ring system of house wiring is better than the tree system.", "Each appliance gets its own fuse and fewer cables are needed.", 0, "Advantages"),
+    q("M", "m", "In the new international colour code, the neutral wire is:", ["brown", "light blue", "green-yellow", "red"], 1, "Light blue"),
+    q("N", "m", "Resistance of a 220 V, 100 W bulb:", ["484 Ω", "2.2 Ω", "22 Ω", "48.4 Ω"], 0, "V²/P"),
+    q("M", "e", "MCB stands for:", ["Main Current Breaker", "Miniature Circuit Breaker", "Magnetic Cable Box", "Main Control Board"], 1, "Auto-tripping switch"),
+    q("M", "h", "If the fuse is put in the neutral wire, then after it blows:", ["the appliance is safe", "the appliance remains connected to live and can give a shock", "current increases", "nothing changes"], 1, "Danger"),
+  ]);
+
+export const electromagnetism = ch("electromagnetism", "Electromagnetism", "Magnetic effect of current, motors, electromagnetic induction, generators and transformers", ["Field Forger", "Magnet"],
+  [
+    ["Magnetic Effect of Current", [
+      "Oersted showed a current-carrying wire deflects a compass needle.",
+      "Right-hand thumb rule gives the direction of field lines around a straight conductor (concentric circles).",
+      "A solenoid behaves like a bar magnet; clock rule: anticlockwise current at a face → N pole.",
+      "Electromagnet: solenoid with a soft iron core; strength increases with current, number of turns and core. Uses: electric bell, cranes, relays.",
+    ]],
+    ["Force on a Conductor & DC Motor", [
+      "A current-carrying conductor in a magnetic field experiences a force — direction by Fleming's LEFT-hand rule.",
+      "DC motor converts electrical energy → mechanical energy; split-ring commutator reverses current every half turn.",
+    ]],
+    ["Electromagnetic Induction", [
+      "An emf is induced when the magnetic flux linked with a coil changes (Faraday).",
+      "Lenz's law: induced current opposes the change producing it — a consequence of conservation of energy.",
+      "Fleming's RIGHT-hand rule gives induced current direction. AC generator converts mechanical → electrical; uses slip rings.",
+    ]],
+    ["Transformer", [
+      "Works on mutual induction; only with AC. Soft-iron laminated core reduces eddy-current losses.",
+      "Step-up: Ns > Np (raises voltage); step-down: Ns < Np.",
+    ], ["Vs / Vp = Ns / Np"], "Motor → LEFT hand; Generator → RIGHT hand."],
+  ],
+  [["Rule for force on a conductor", "Fleming's left-hand rule"], ["Rule for induced current", "Fleming's right-hand rule"], ["DC motor energy conversion", "Electrical → mechanical"], ["AC generator energy conversion", "Mechanical → electrical"], ["Lenz's law", "Induced current opposes the change"], ["Transformer works on", "Mutual induction, AC only"], ["Step-up transformer", "Ns > Np"], ["Anticlockwise current face of solenoid", "North pole"]],
+  [
+    q("M", "e", "The direction of force on a current-carrying conductor in a magnetic field is given by:", ["Fleming's right-hand rule", "Fleming's left-hand rule", "Lenz's law", "clock rule"], 1, "Motor rule"),
+    q("M", "m", "A DC motor converts:", ["mechanical to electrical energy", "electrical to mechanical energy", "heat to electrical energy", "chemical to electrical energy"], 1, "Motor"),
+    q("M", "m", "The split-ring commutator in a DC motor:", ["increases current", "reverses current in the coil every half rotation", "produces AC", "acts as a brake"], 1, "Keeps rotation continuous"),
+    q("M", "m", "Lenz's law is a consequence of conservation of:", ["charge", "momentum", "energy", "mass"], 2, "Work must be done against opposition"),
+    q("N", "m", "A transformer has 100 primary and 500 secondary turns. Input 220 V. Output:", ["1100 V", "44 V", "220 V", "500 V"], 0, "220 × 5"),
+    q("M", "e", "A transformer works only on:", ["DC", "AC", "both", "batteries"], 1, "Changing flux needed"),
+    q("M", "m", "The core of an electromagnet is made of soft iron because it:", ["retains magnetism", "is easily magnetised and demagnetised", "is cheap", "is heavy"], 1, "Temporary magnet"),
+    q("M", "m", "Looking at a solenoid's face, the current is anticlockwise. That face is a:", ["north pole", "south pole", "neutral point", "cannot say"], 0, "Clock rule"),
+    q("M", "h", "The core of a transformer is laminated to reduce:", ["hysteresis only", "eddy current losses", "flux", "voltage"], 1, "Thin insulated sheets"),
+    q("C", "h", "Moving a magnet into a coil quickly gives a bigger galvanometer deflection than moving it slowly because:", ["the magnet heats up", "the rate of change of flux is greater", "resistance falls", "Lenz's law fails"], 1, "Faraday's law"),
+  ],
+  [
+    q("M", "m", "An AC generator uses:", ["split rings", "slip rings", "commutator only", "no rings"], 1, "Slip rings"),
+    q("N", "h", "A step-down transformer reduces 220 V to 11 V. Ratio Np : Ns =", ["20 : 1", "1 : 20", "11 : 220", "2 : 1"], 0, "Vp/Vs"),
+    ar("m", "A current-carrying solenoid behaves like a bar magnet.", "Its magnetic field pattern resembles that of a bar magnet.", 0, "Poles at the ends"),
+    q("M", "m", "Who discovered the magnetic effect of electric current?", ["Faraday", "Oersted", "Fleming", "Lenz"], 1, "Oersted, 1820"),
+    q("M", "e", "Field lines around a straight current-carrying wire are:", ["straight lines", "concentric circles", "parallel lines", "ellipses"], 1, "Circles"),
+    q("M", "m", "Which device uses an electromagnet?", ["electric bell", "torch bulb", "solar cell", "thermometer"], 0, "Bell"),
+  ]);
+
+export const calorimetry = ch("calorimetry", "Calorimetry", "Heat capacity, specific heat, principle of calorimetry and latent heat", ["Heat Handler", "Thermometer"],
+  [
+    ["Heat Capacity & Specific Heat", [
+      "Heat capacity C = heat needed to raise the temperature of a body by 1 K (J K⁻¹). C = mc.",
+      "Specific heat capacity c = heat for 1 kg through 1 K (J kg⁻¹ K⁻¹). Water has a high c ≈ 4200 J kg⁻¹ K⁻¹.",
+      "High c of water: used in car radiators and hot-water bottles; keeps coastal climates moderate.",
+    ], ["Q = m c ΔT"]],
+    ["Principle of Calorimetry", [
+      "Heat lost by the hot body = heat gained by the cold body (no losses).",
+      "Calorimeters are made of copper — good conductor with low specific heat.",
+    ]],
+    ["Latent Heat", [
+      "Heat absorbed or released during change of state at constant temperature.",
+      "Specific latent heat of fusion of ice ≈ 336 J/g (3.36 × 10⁵ J/kg); of vaporisation of water ≈ 2260 J/g.",
+      "Steam burns are worse than boiling-water burns (extra latent heat); ice at 0 °C cools better than water at 0 °C.",
+    ], ["Q = m L"], "Temperature stays constant during melting or boiling even though heat is supplied."],
+  ],
+  [["Q = ?", "m c ΔT"], ["Heat capacity", "C = mc, unit J/K"], ["Specific heat of water", "≈ 4200 J kg⁻¹ K⁻¹"], ["Latent heat of fusion of ice", "336 J/g"], ["Principle of calorimetry", "Heat lost = heat gained"], ["Why steam burns are severe", "It releases latent heat on condensing"], ["Calorimeter material", "Copper"], ["During a change of state", "Temperature stays constant"]],
+  [
+    q("N", "e", "Heat needed to raise 2 kg of water by 10 K (c = 4200 J/kg K):", ["84,000 J", "8,400 J", "42,000 J", "840 J"], 0, "2 × 4200 × 10"),
+    q("N", "m", "100 g of water at 80 °C is mixed with 100 g at 20 °C. Final temperature:", ["50 °C", "60 °C", "40 °C", "100 °C"], 0, "Equal masses → average"),
+    q("N", "m", "Heat to melt 50 g of ice at 0 °C (L = 336 J/g):", ["16,800 J", "6,720 J", "336 J", "1,680 J"], 0, "50 × 336"),
+    q("N", "m", "Heat capacity of 0.5 kg copper (c = 400 J/kg K):", ["200 J/K", "800 J/K", "400 J/K", "0.5 J/K"], 0, "mc"),
+    q("M", "m", "Water is used in car radiators because it has:", ["low specific heat", "high specific heat capacity", "low boiling point", "high density"], 1, "Absorbs much heat"),
+    q("M", "m", "Burns from steam are more severe than from boiling water because steam:", ["is hotter", "releases latent heat on condensing", "is lighter", "contains oxygen"], 1, "Extra 2260 J/g"),
+    q("M", "e", "During melting, the temperature of ice:", ["rises", "falls", "stays constant", "fluctuates"], 2, "Latent heat used to change state"),
+    q("M", "m", "The principle of calorimetry states:", ["heat gained > heat lost", "heat lost by hot body = heat gained by cold body", "temperature is conserved", "heat flows from cold to hot"], 1, "Energy conservation"),
+    q("N", "h", "A 0.2 kg metal at 100 °C is dropped in water and loses 4000 J cooling to 50 °C. Specific heat of metal:", ["400 J/kg K", "200 J/kg K", "800 J/kg K", "40 J/kg K"], 0, "4000 / (0.2 × 50)"),
+    q("C", "m", "Coastal areas have moderate climates because:", ["of more trees", "water's high specific heat moderates temperature changes", "of tides", "of salt"], 1, "Sea heats and cools slowly"),
+  ],
+  [
+    q("N", "h", "Heat to convert 10 g of ice at 0 °C to water at 20 °C (L = 336 J/g, c = 4.2 J/g °C):", ["4,200 J", "3,360 J", "840 J", "3,780 J"], 0, "3360 + 10 × 4.2 × 20 = 3360 + 840"),
+    ar("m", "Ice at 0 °C is a better coolant than water at 0 °C.", "Ice absorbs latent heat of fusion before its temperature rises.", 0, "Extra 336 J/g"),
+    q("M", "m", "SI unit of specific heat capacity:", ["J/K", "J kg⁻¹ K⁻¹", "J kg⁻¹", "cal"], 1, "Per kg per K"),
+    q("N", "m", "Heat released when 20 g of steam at 100 °C condenses to water at 100 °C (L = 2260 J/g):", ["45,200 J", "4,520 J", "2,260 J", "22,600 J"], 0, "20 × 2260"),
+    q("M", "h", "Which has the higher heat capacity: 1 kg water or 1 kg copper?", ["copper", "water", "equal", "depends on temperature"], 1, "c of water is much higher"),
+    q("M", "e", "Heat always flows from:", ["cold to hot", "hot to cold", "light to heavy", "liquid to gas"], 1, "Higher to lower temperature"),
+  ]);
+
+export const radioactivity = ch("radioactivity", "Radioactivity", "α, β, γ radiations, decay equations, fission, fusion, uses and safety", ["Nucleus Knight", "Radiation"],
+  [
+    ["Radioactive Radiations", [
+      "Radioactivity: spontaneous emission of radiation by unstable nuclei — not affected by temperature or pressure.",
+      "α-particle: helium nucleus (2p + 2n), charge +2e; most ionising, least penetrating (stopped by paper).",
+      "β-particle: fast electron, charge −e; moderate ionising and penetration (stopped by a few mm of aluminium).",
+      "γ-rays: electromagnetic waves, no charge; least ionising, most penetrating (needs thick lead/concrete). Not deflected by fields.",
+    ]],
+    ["Changes in the Nucleus", [
+      "α-decay: mass number A ↓ 4, atomic number Z ↓ 2.",
+      "β-decay: A unchanged, Z ↑ 1 (a neutron changes into a proton).",
+      "γ-emission: no change in A or Z — nucleus goes to lower energy.",
+      "Isotopes: same Z, different A.",
+    ], ["ᴬ_Z X → ᴬ⁻⁴_{Z−2} Y + α", "ᴬ_Z X → ᴬ_{Z+1} Y + β"]],
+    ["Nuclear Energy, Uses & Safety", [
+      "Fission: heavy nucleus (U-235) splits after absorbing a neutron, releasing energy and more neutrons → chain reaction (reactors, atom bomb).",
+      "Fusion: light nuclei combine (hydrogen → helium in the sun); needs very high temperature. Energy from mass defect: E = mc².",
+      "Uses: radiotherapy (Co-60), tracers, carbon-14 dating, sterilisation.",
+      "Safety: handle with tongs, lead shielding, keep distance, film badges; dispose waste in deep, shielded sites.",
+    ], undefined, "Background radiation comes from cosmic rays, rocks, soil and our own bodies."],
+  ],
+  [["α-particle is", "Helium nucleus, charge +2"], ["β-particle is", "Fast-moving electron"], ["Most penetrating radiation", "Gamma rays"], ["Most ionising radiation", "Alpha particles"], ["α-decay changes", "A − 4, Z − 2"], ["β-decay changes", "A same, Z + 1"], ["Energy in the sun", "Nuclear fusion"], ["Isotope used in cancer therapy", "Cobalt-60"]],
+  [
+    q("M", "e", "An α-particle is identical to a:", ["proton", "helium nucleus", "electron", "neutron"], 1, "2p + 2n"),
+    q("M", "m", "The most penetrating radiation is:", ["α", "β", "γ", "all equal"], 2, "Gamma"),
+    q("M", "m", "The most ionising radiation is:", ["α", "β", "γ", "X-rays"], 0, "Heavy, doubly charged"),
+    q("N", "m", "²³⁸₉₂U emits an α-particle. The product nucleus is:", ["²³⁴₉₀Th", "²³⁸₉₁Pa", "²³⁴₉₂U", "²³⁰₈₈Ra"], 0, "A − 4, Z − 2"),
+    q("N", "m", "²³⁴₉₀Th emits a β-particle. The product has:", ["A = 234, Z = 91", "A = 230, Z = 88", "A = 234, Z = 89", "A = 233, Z = 90"], 0, "Z + 1"),
+    q("M", "m", "Which radiation is NOT deflected by a magnetic field?", ["α", "β", "γ", "protons"], 2, "Uncharged"),
+    q("M", "e", "Energy of the sun comes from:", ["fission", "fusion", "combustion", "radioactive decay of uranium"], 1, "Hydrogen fusion"),
+    q("M", "m", "Nuclear reactors produce energy by:", ["fusion", "controlled fission", "chemical burning", "β-decay"], 1, "Chain reaction controlled by rods"),
+    q("M", "h", "In β-decay, inside the nucleus:", ["a proton becomes a neutron", "a neutron becomes a proton", "two protons are lost", "nothing changes"], 1, "Z increases by 1"),
+    q("C", "m", "A radiation is stopped by a sheet of paper. It is:", ["α", "β", "γ", "X-rays"], 0, "Least penetrating"),
+  ],
+  [
+    q("M", "m", "Emission of γ-rays changes:", ["mass number", "atomic number", "neither A nor Z", "both"], 2, "Only energy"),
+    ar("m", "Radioactivity is a nuclear phenomenon.", "It is unaffected by physical conditions such as temperature and pressure.", 0, "Originates in the nucleus"),
+    q("N", "h", "A nucleus ᴬ_Z X emits one α and two β-particles. The new atomic number is:", ["Z", "Z − 2", "Z + 2", "Z − 4"], 0, "−2 + 1 + 1"),
+    q("M", "m", "Carbon-14 is used for:", ["cancer treatment", "dating ancient remains", "power generation", "sterilising"], 1, "Radiocarbon dating"),
+    q("M", "e", "Isotopes have the same:", ["mass number", "atomic number", "number of neutrons", "mass"], 1, "Same Z"),
+    q("M", "h", "Which is a correct safety precaution with radioactive sources?", ["Hold them in bare hands", "Use tongs and lead shielding", "Store them in plastic bags", "Look at them closely"], 1, "Distance and shielding"),
+  ]);

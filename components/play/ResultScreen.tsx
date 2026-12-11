@@ -21,10 +21,12 @@ export interface ResultProps {
   next?: { href: string; label: string };
   backHref: string;
   onRetry: () => void;
+  retryLabel?: string;
+  secondary?: { label: string; onClick: () => void };
   children?: React.ReactNode;
 }
 
-export function ResultScreen({ title, subtitle, success, accent, stats, breakdown, result, next, backHref, onRetry, children }: ResultProps) {
+export function ResultScreen({ title, subtitle, success, accent, stats, breakdown, result, next, backHref, onRetry, retryLabel, secondary, children }: ResultProps) {
   const before = levelFromXp(result.xpBefore);
   const after = levelFromXp(result.xpAfter);
   const [barPct, setBarPct] = useState(before.pct);
@@ -137,8 +139,13 @@ export function ResultScreen({ title, subtitle, success, accent, stats, breakdow
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <button onClick={onRetry} className="btn-ghost flex-1">
-          <RotateCcw size={16} /> Try again
+          <RotateCcw size={16} /> {retryLabel ?? "Try again"}
         </button>
+        {secondary && (
+          <button onClick={secondary.onClick} className="btn-ghost flex-1">
+            {secondary.label}
+          </button>
+        )}
         {next ? (
           <Link href={next.href} className="btn-primary flex-1">
             {next.label}

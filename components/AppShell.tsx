@@ -129,7 +129,7 @@ function BottomNav() {
     { href: "/profile?tab=shop", label: "Shop", icon: ShoppingBag, match: () => false },
     { href: "/profile", label: "Profile", icon: User, match: (p: string) => p.startsWith("/profile") },
   ];
-  if (pathname.startsWith("/play")) return null;
+  if (pathname.startsWith("/play") || pathname.startsWith("/practice")) return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-slate-950/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
       <div className="mx-auto grid max-w-md grid-cols-4">

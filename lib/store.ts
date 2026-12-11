@@ -54,6 +54,15 @@ export interface ActivityInput {
   passed?: boolean;
 }
 
+export interface PracticeInput {
+  subjectId: string;
+  correct: number;
+  total: number;
+  xp: number;
+  coins: number;
+  maxCombo: number;
+}
+
 export interface ActivityResult {
   firstClear: boolean;
   xpGained: number;
@@ -81,6 +90,7 @@ interface PersistedState {
   last: { subjectId: string; chapterId: string } | null;
   bestCombo: number;
   log: ActivityLog[];
+  practiceAnswered: number;
 }
 
 interface TransientState {
@@ -90,6 +100,7 @@ interface TransientState {
 
 interface Actions {
   completeActivity: (input: ActivityInput) => ActivityResult;
+  completePractice: (input: PracticeInput) => ActivityResult;
   recordVisit: (subjectId: string, chapterId: string) => void;
   buy: (itemId: string) => { ok: boolean; reason?: string };
   equip: (itemId: string) => void;
@@ -119,6 +130,7 @@ const initial = (): PersistedState => ({
   last: null,
   bestCombo: 0,
   log: [],
+  practiceAnswered: 0,
 });
 
 let toastSeq = 1;
@@ -146,6 +158,11 @@ export const useGame = create<GameState>()(
         const lvl = levelFromXp(d.xp).level;
         if (lvl >= 5) ids.push("level-5");
         if (lvl >= 10) ids.push("level-10");
+        if (lvl >= 20) ids.push("level-20");
+        if (d.practiceAnswered > 0) ids.push("practice-rookie");
+        if (d.practiceAnswered >= 100) ids.push("practice-pro");
+        const subjectsWithBoss = SUBJECTS.filter((s) => s.chapters.some((c) => d.progress[chapterKey(s.id, c.id)]?.boss)).length;
+        if (subjectsWithBoss >= 5) ids.push("polymath");
         if (d.coins >= 500) ids.push("coin-hoarder");
         for (const s of SUBJECTS) {
           for (const c of s.chapters) if (d.progress[chapterKey(s.id, c.id)]?.boss) ids.push(c.badge.id);
@@ -249,6 +266,33 @@ export const useGame = create<GameState>()(
           return { firstClear, xpGained, coinsGained, xpBefore, xpAfter: d.xp, levelBefore, levelAfter, newBadges, unlockedNextChapter };
         },
 
+        completePractice: (input) => {
+          const s = get();
+          const d: PersistedState = structuredClone(pick(s));
+          const subject = SUBJECTS.find((x) => x.id === input.subjectId);
+          const levelBefore = levelFromXp(d.xp).level;
+          const xpBefore = d.xp;
+          rollPeriods(d);
+          touchStreak(d);
+          d.xp += input.xp;
+          d.coins += input.coins;
+          d.daily.xp += input.xp;
+          d.weekly.xp += input.xp;
+          d.practiceAnswered += input.total;
+          const st = d.stats[input.subjectId] ?? { attempted: 0, correct: 0, xp: 0 };
+          d.stats[input.subjectId] = { attempted: st.attempted + input.total, correct: st.correct + input.correct, xp: st.xp + input.xp };
+          d.bestCombo = Math.max(d.bestCombo, input.maxCombo);
+          d.log = [{ ts: Date.now(), label: `${subject?.name ?? "Practice"} · Practice Arena`, xp: input.xp, coins: input.coins, color: subject?.color ?? "#22D3EE" }, ...d.log].slice(0, 25);
+          const newBadges = evaluateBadges(d, { combo: input.maxCombo });
+          const levelAfter = levelFromXp(d.xp).level;
+          const toasts: Toast[] = [];
+          if (input.xp) toasts.push({ id: toastSeq++, kind: "xp", text: `+${input.xp} XP`, sub: "Practice Arena" });
+          if (input.coins) toasts.push({ id: toastSeq++, kind: "coin", text: `+${input.coins} Scholar Coins` });
+          newBadges.forEach((b) => toasts.push({ id: toastSeq++, kind: "badge", text: `Badge unlocked: ${badgeById(b)?.name}`, sub: badgeById(b)?.desc, icon: badgeById(b)?.icon }));
+          set({ ...d, toasts: [...get().toasts, ...toasts], levelUp: levelAfter > levelBefore ? levelAfter : get().levelUp });
+          return { firstClear: true, xpGained: input.xp, coinsGained: input.coins, xpBefore, xpAfter: d.xp, levelBefore, levelAfter, newBadges, unlockedNextChapter: false };
+        },
+
         recordVisit: (subjectId, chapterId) => set({ last: { subjectId, chapterId } }),
 
         buy: (itemId) => {
@@ -322,8 +366,9 @@ export const useGame = create<GameState>()(
     {
       name: STORAGE_KEY,
       storage: playerStorage,
-      version: 1,
+      version: 2,
       partialize: (s) => pick(s),
+      migrate: (persisted) => ({ ...initial(), ...(persisted as Partial<PersistedState>) }),
     },
   ),
 );
@@ -344,6 +389,7 @@ function pick(s: GameState): PersistedState {
     last: s.last,
     bestCombo: s.bestCombo,
     log: s.log,
+    practiceAnswered: s.practiceAnswered ?? 0,
   };
 }
 
